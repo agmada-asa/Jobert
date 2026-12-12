@@ -520,7 +520,7 @@
    "added": "2026-12-12",
    "ats": "greenhouse",
    "company": "Perplexity",
-   "not_found_runs": 3,
+   "not_found_runs": 4,
    "origin": "trackr",
    "token": "perplexityai"
   },
@@ -674,7 +674,7 @@
    "added": "2026-12-12",
    "ats": "lever",
    "company": "Gearset",
-   "not_found_runs": 3,
+   "not_found_runs": 4,
    "origin": "trackr",
    "region": "",
    "token": "gearset"
@@ -1088,6 +1088,7 @@
   "workday:agilent.wd5.myworkdayjobs.com:Agilent_Student_Careers": {
    "added": "2026-12-12",
    "ats": "workday",
+   "baselined": "2026-12-12",
    "company": "Agilent",
    "host": "agilent.wd5.myworkdayjobs.com",
    "origin": "trackr",
@@ -1096,6 +1097,7 @@
   "workday:allegromicro.wd5.myworkdayjobs.com:AllegroCareers": {
    "added": "2026-12-12",
    "ats": "workday",
+   "baselined": "2026-12-12",
    "company": "Allegro MicroSystems",
    "host": "allegromicro.wd5.myworkdayjobs.com",
    "origin": "trackr",
@@ -1112,6 +1114,7 @@
   "workday:allstate.wd5.myworkdayjobs.com:allstate_careers": {
    "added": "2026-12-12",
    "ats": "workday",
+   "baselined": "2026-12-12",
    "company": "Allstate",
    "host": "allstate.wd5.myworkdayjobs.com",
    "origin": "trackr",
@@ -1120,6 +1123,7 @@
   "workday:altera.wd1.myworkdayjobs.com:Altera": {
    "added": "2026-12-12",
    "ats": "workday",
+   "baselined": "2026-12-12",
    "company": "Altera",
    "host": "altera.wd1.myworkdayjobs.com",
    "origin": "trackr",
@@ -1128,6 +1132,7 @@
   "workday:ankura.wd5.myworkdayjobs.com:Ankura": {
    "added": "2026-12-12",
    "ats": "workday",
+   "baselined": "2026-12-12",
    "company": "Ankura",
    "host": "ankura.wd5.myworkdayjobs.com",
    "origin": "trackr",
@@ -2181,7 +2186,8 @@
   "workable_capula-investment-management-ltd_96EBCF5617",
   "workable_capula-investment-management-ltd_A15A62A8BE",
   "workable_commonai_021D3FCF3E",
-  "workable_holiday-extras_229405F2FA"
+  "workable_holiday-extras_229405F2FA",
+  "workday_agilent_Agilent_Student_Careers_4041141"
  ],
  "sent_keys": {
   "title:abbott|statistical programmer intern year in industry placement": "2026-12-12",
@@ -2191,6 +2197,7 @@
   "title:addepar|data intern summer 2027": "2026-12-12",
   "title:addepar|software engineering intern summer 2027": "2026-12-12",
   "title:adobe|research scientist intern": "2026-12-12",
+  "title:agilent|life science business development intern analytical instrumentation 12 month industrial placement": "2026-12-12",
   "title:ai security institute|red team researcher resident red team": "2026-12-12",
   "title:altera|internship fpga software design engineer": "2026-12-12",
   "title:amazon|2027 software dev engineer intern": "2026-12-12",
@@ -2568,6 +2575,7 @@
   "url:workday:abbott:31168429": "2026-12-12",
   "url:workday:abbott:31169596": "2026-12-12",
   "url:workday:adobe:r173345": "2026-12-12",
+  "url:workday:agilent:4041141": "2026-12-12",
   "url:workday:altera:r02749": "2026-12-12",
   "url:workday:ardian:jr1002355": "2026-12-12",
   "url:workday:aveva:r015082": "2026-12-12",
