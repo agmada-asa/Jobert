@@ -2,11 +2,14 @@
 Jobert — lightweight, serverless job scraper.
 
 Targets:
-  1. Trackr JSON API (mock / real endpoint)
-  2. Simplify open-source internship tracker (GitHub raw Markdown)
+  1. Trackr JSON API.
+  2. Direct sources (sources.py): employer job boards on Greenhouse, Lever,
+     Ashby, SmartRecruiters, Workable, Oracle and Workday, found from Trackr's
+     links or added by hand, plus the UK rows of SimplifyJobs' internship list.
 
-State is persisted in seen_jobs.json and committed back to the repo by the
-GitHub Actions workflow so duplicate notifications are never sent.
+State is persisted in seen_jobs.json (Trackr) and sources_state.json (direct
+sources, plus a link and title key for every alert so one role found by two
+sources is sent once). The GitHub Actions workflow commits both back.
 """
 
 from __future__ import annotations
@@ -23,6 +26,8 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any, NamedTuple
 
 import requests
+
+import sources
 
 # ---------------------------------------------------------------------------
 # Configuration (injected via environment variables / GitHub Actions secrets)
@@ -132,12 +137,75 @@ def format_job_message(job: dict[str, str]) -> str:
     link = job.get("link", "#")
     emoji = job.get("emoji", "🆕")
     label = job.get("label", "Internship")
-    return (
-        f"{emoji} <b>{html.escape(role)}</b>\n"
-        f"🏷 {html.escape(label)}\n"
-        f"🏢 <i>{html.escape(company)}</i>\n"
-        f'🔗 <a href="{html.escape(link, quote=True)}">Apply here</a>'
+    lines = [
+        f"{emoji} <b>{html.escape(role)}</b>",
+        f"🏷 {html.escape(label)}",
+        f"🏢 <i>{html.escape(company)}</i>",
+    ]
+    location = _short_location(job.get("location", ""))
+    if location:
+        lines.append(f"📍 {html.escape(location)}")
+    if job.get("source"):
+        lines.append(f"📡 Found directly on {html.escape(_source_name(job['source']))}")
+    lines.append(f'🔗 <a href="{html.escape(link, quote=True)}">Apply here</a>')
+    return "\n".join(lines)
+
+
+_SOURCE_NAMES = {
+    "greenhouse": "the employer's Greenhouse board",
+    "lever": "the employer's Lever board",
+    "ashby": "the employer's Ashby board",
+    "smartrecruiters": "the employer's SmartRecruiters board",
+    "workable": "the employer's Workable board",
+    "oracle": "the employer's careers site",
+    "workday": "the employer's Workday site",
+    "simplify": "Simplify's internship list",
+}
+
+
+def _source_name(source: str) -> str:
+    return _SOURCE_NAMES.get(source, source)
+
+
+def _short_location(location: str) -> str:
+    """The first UK place in a location list, trimmed for a phone screen."""
+    parts = [part.strip() for part in re.split(r";", location or "") if part.strip()]
+    uk_parts = [part for part in parts if sources.is_uk(part)]
+    chosen = uk_parts or parts
+    if not chosen:
+        return ""
+    text = chosen[0]
+    if len(chosen) > 1:
+        text += f" +{len(chosen) - 1} more"
+    return text[:80]
+
+
+def format_digest(jobs: list[dict[str, str]]) -> list[str]:
+    """Catch-up digest for roles on newly added boards, split to fit Telegram."""
+    header = (
+        "<b>Catch-up: roles Jobert found directly on employer sites</b>\n"
+        "These were already open when Jobert started checking these employers "
+        f"directly (posted in the last {sources.BASELINE_DIGEST_DAYS} days). "
+        "New ones will come as normal alerts.\n"
     )
+    lines = []
+    for job in jobs:
+        label = html.escape(f'{job["company"]}, {job["role"]}')
+        link = html.escape(job["link"], quote=True)
+        where = _short_location(job.get("location", ""))
+        suffix = f" ({html.escape(where)})" if where else ""
+        lines.append(f'{job.get("emoji", "🆕")} <a href="{link}">{label}</a>{suffix}')
+
+    messages, current = [], header
+    for line in lines:
+        visible = html.unescape(re.sub(r"<[^>]+>", "", current + "\n" + line))
+        if len(current) + len(line) > 3800 or len(visible) > 3800:
+            messages.append(current)
+            current = "<b>Catch-up, continued</b>\n"
+        current += "\n" + line
+    if lines:
+        messages.append(current)
+    return messages
 
 
 def format_burst_summary(items: list[dict[str, Any]]) -> str:
@@ -217,7 +285,8 @@ def _format_api_failure_message(issues: list[str]) -> str:
     message = (
         "<b>Jobert API alert</b>\n"
         "Jobert could not verify Trackr's API response. "
-        "Job notifications are paused until the API check passes.\n\n"
+        "Trackr alerts are paused until the API check passes; alerts from "
+        "employer sites Jobert checks directly carry on.\n\n"
         f"<code>{details}</code>"
     )
     run_url = _github_run_url()
@@ -276,7 +345,7 @@ def _record_api_recovery() -> None:
     message = (
         "<b>Jobert API recovered</b>\n"
         "Trackr's API check is passing again. "
-        "Job notifications have resumed."
+        "Trackr alerts have resumed."
     )
     run_url = _github_run_url()
     if run_url:
@@ -410,7 +479,7 @@ def _request_trackr_programmes(params: dict[str, str]) -> Any:
             time.sleep(delay)
 
 
-def scrape_trackr() -> list[dict[str, str]]:
+def scrape_trackr(links: list[tuple[str, str]] | None = None) -> list[dict[str, str]]:
     """
     Fetch jobs for every configured season and programme type from the
     Trackr hidden JSON API (summer internships, industrial placements,
@@ -433,6 +502,9 @@ def scrape_trackr() -> list[dict[str, str]]:
 
     Returns a normalised list:
         [{"id": str, "role": str, "company": str, "link": str, ...}, ...]
+
+    When `links` is given, every programme's (url, company name) is appended
+    to it, open or not, so employer job boards can be discovered from it.
     """
     jobs: list[dict[str, str]] = []
     seen_job_ids: set[str] = set()
@@ -486,6 +558,8 @@ def scrape_trackr() -> list[dict[str, str]]:
 
             found = 0
             for item in programmes:
+                if links is not None and isinstance(item, dict) and item.get("url"):
+                    links.append((str(item["url"]), _trackr_company(item)))
                 job = _normalise_trackr_job(item, programme_type)
                 if job is None or job["id"] in seen_job_ids:
                     continue
@@ -578,12 +652,7 @@ def _normalise_trackr_job(
     if not job_id:
         return None
 
-    company_info = item.get("company")
-    company_name = "Unknown"
-    if isinstance(company_info, dict):
-        company_name = str(company_info.get("name") or "Unknown")
-    elif item.get("company"):
-        company_name = str(item.get("company"))
+    company_name = _trackr_company(item)
 
     link = str(item.get("url") or "").strip()
     if not link:
@@ -599,6 +668,15 @@ def _normalise_trackr_job(
         "label": programme_type.label,
         "emoji": programme_type.emoji,
     }
+
+
+def _trackr_company(item: dict[str, Any]) -> str:
+    company_info = item.get("company")
+    if isinstance(company_info, dict):
+        return str(company_info.get("name") or "Unknown")
+    if company_info:
+        return str(company_info)
+    return "Unknown"
 
 
 def _trackr_date(value: Any) -> date | None:
@@ -683,28 +761,68 @@ def run() -> None:
     """
     seen: list[str] = load_seen_jobs()
     seen_set: set[str] = set(seen)
+    direct_state = sources.load_state()
+    sent_keys: dict[str, str] = direct_state["sent_keys"]
 
-    all_jobs: list[dict[str, str]] = []
+    # 1. Trackr. A Trackr outage pauses only Trackr alerts; the direct sources
+    # still run, and the run is marked failed at the end.
+    trackr_jobs: list[dict[str, str]] = []
+    trackr_links: list[tuple[str, str]] = []
+    trackr_error: TrackrApiError | None = None
     try:
-        all_jobs.extend(scrape_trackr())
+        trackr_jobs = scrape_trackr(links=trackr_links)
     except TrackrApiError as exc:
         _record_api_failure(exc.issues)
-        raise
-    _record_api_recovery()
+        trackr_error = exc
+    else:
+        _record_api_recovery()
 
-    new_jobs = [job for job in all_jobs if job["id"] not in seen_set]
-    
+    # 2. Direct sources: every employer board Trackr links to, plus any added
+    # by hand, plus Simplify's UK listings.
+    added = sources.discover_boards(direct_state, trackr_links)
+    if added:
+        print(f"Discovered {added} new employer boards from Trackr links.")
+    direct_fresh, direct_backlog = _scrape_direct(direct_state)
+
+    # A role Trackr already lists (sent or about to be) or one sent before
+    # from any source is not sent again.
+    trackr_keys: set[str] = set()
+    for job in trackr_jobs:
+        trackr_keys |= sources.job_keys(job)
+        if job["id"] in seen_set:
+            # Remember what Trackr already sent, so the direct sources can
+            # still recognise it while Trackr is down or after it drops it.
+            sources.remember(sent_keys, job)
+    duplicate_ids: list[str] = []
+
+    def is_duplicate(job: dict[str, str]) -> bool:
+        if sources.job_keys(job) & (trackr_keys | sent_keys.keys()):
+            duplicate_ids.append(job["id"])
+            return True
+        return False
+
+    direct_fresh = [job for job in direct_fresh if not is_duplicate(job)]
+    direct_backlog = [job for job in direct_backlog if not is_duplicate(job)]
+
+    new_jobs = [
+        job for job in trackr_jobs
+        if job["id"] not in seen_set and not sources.job_keys(job) & sent_keys.keys()
+    ]
+
     active_new_jobs = []
     for job in new_jobs:
         if _is_active(job["link"]):
             active_new_jobs.append(job)
         else:
             print(f"Skipping inactive job: {job['role']} @ {job['company']}")
+    # Direct postings come straight from the employer's live board.
+    active_new_jobs.extend(direct_fresh)
 
-    active_new_jobs.sort(key=lambda job: job["opening_date"], reverse=True)
+    active_new_jobs.sort(key=lambda job: job.get("opening_date") or "", reverse=True)
     print(f"Total open, previously unsent jobs to notify: {len(active_new_jobs)}")
 
     newly_sent: list[str] = []
+    newly_sent_direct: list[str] = []
     # Individual emoji alerts are intentionally paced and capped so a category
     # backfill cannot flood the chat. The newest openings are sent first.
     for index, job in enumerate(active_new_jobs[:MAX_INDIVIDUAL_ALERTS_PER_RUN]):
@@ -712,11 +830,26 @@ def run() -> None:
             time.sleep(2)
         success = send_telegram_message(format_job_message(job))
         if success:
-            newly_sent.append(job["id"])
+            (newly_sent_direct if job.get("source") else newly_sent).append(job["id"])
+            sources.remember(sent_keys, job)
         print(f"  {'✓' if success else '✗'} Alert: {job['role']} @ {job['company']}")
     deferred = max(0, len(active_new_jobs) - MAX_INDIVIDUAL_ALERTS_PER_RUN)
     if deferred:
         print(f"Deferred {deferred} eligible jobs to the next scheduled run.")
+
+    # 3. One catch-up digest for boards polled for the first time. Those roles
+    # are marked as seen even if the digest fails, so a new board can never
+    # turn into a stream of individual alerts.
+    if direct_backlog:
+        direct_backlog.sort(key=lambda job: job.get("opening_date") or "", reverse=True)
+        for part, message in enumerate(format_digest(direct_backlog)):
+            if part or newly_sent or newly_sent_direct:
+                time.sleep(2)
+            if not send_telegram_message(message):
+                print("ERROR: a catch-up digest message could not be sent.")
+        for job in direct_backlog:
+            sources.remember(sent_keys, job)
+        print(f"Catch-up digest: {len(direct_backlog)} roles from new boards.")
 
     if newly_sent:
         seen.extend(newly_sent)
@@ -725,11 +858,55 @@ def run() -> None:
     else:
         print("No new jobs found or all notifications failed — state unchanged.")
 
+    direct_state["seen"] = sorted(
+        set(direct_state["seen"])
+        | set(newly_sent_direct)
+        | set(duplicate_ids)
+        | {job["id"] for job in direct_backlog}
+    )
+    sources.save_state(direct_state)
+
+    if trackr_error is not None:
+        raise trackr_error
+
+
+def _enable_dry_run() -> None:
+    """Print every message instead of sending it; write no state files."""
+    global send_telegram_message, save_seen_jobs, _save_api_health
+
+    def print_message(text: str) -> bool:
+        print("\n--- would send ---\n" + html.unescape(re.sub(r"<[^>]+>", "", text)))
+        return True
+
+    send_telegram_message = print_message
+    save_seen_jobs = lambda seen: None  # noqa: E731
+    _save_api_health = lambda state: None  # noqa: E731
+    sources.save_state = lambda state, path=sources.SOURCES_STATE_FILE: None
+
+
+def _scrape_direct(
+    state: dict[str, Any],
+) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
+    """Direct sources never stop Trackr alerts: any crash here is logged."""
+    try:
+        return sources.collect(state)
+    except Exception as exc:  # noqa: BLE001 - a bug here must not block alerts
+        print(f"ERROR: direct sources failed: {type(exc).__name__}: {exc}")
+        return [], []
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Jobert placement alerts")
     parser.add_argument("--send-burst-summary", action="store_true")
+    parser.add_argument(
+        "--dry-run", action="store_true",
+        help="Print alerts instead of sending them and leave all state files unchanged.",
+    )
     args = parser.parse_args()
+    if args.dry_run:
+        _enable_dry_run()
+        run()
+        sys.exit(0)
     if not TELEGRAM_TOKEN:
         print("ERROR: TELEGRAM_TOKEN environment variable is not set.")
         sys.exit(1)

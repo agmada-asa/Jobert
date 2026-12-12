@@ -92,9 +92,48 @@ from `burst_summary_2026-09-14.json`, then records `sent_at` so later dispatches
 do not repeat it. Scheduled runs never send this retrospective summary.
 
 Jobert stores the failure fingerprint in `api_health.json`, so it sends one alert
-per distinct problem instead of repeating it every six hours. It sends a recovery
+per distinct problem instead of repeating it every run. It sends a recovery
 message when the API becomes usable again. The workflow commits this health state
-even when the scraper fails.
+even when the scraper fails. A Trackr failure pauses only Trackr alerts: the
+direct sources below still run, and the workflow run is then marked as failed.
+
+### Direct sources
+
+Trackr lists roles late and misses some, so Jobert also goes to the source
+(`sources.py`), every hour:
+
+- **Employer job boards.** Every employer Trackr links to on Greenhouse, Lever,
+  Ashby, SmartRecruiters, Workable, Oracle Recruiting or Workday is added to
+  `sources_state.json` automatically, and Jobert reads that employer's board
+  through its public JSON endpoint. A role shows up as soon as the employer
+  posts it, whether or not Trackr ever lists it. Workday rate-limits hard, so
+  it is best-effort: when it starts refusing, the rest of Workday waits for the
+  next run.
+- **Simplify's internship list.** The UK rows of SimplifyJobs'
+  `listings.json`, which is updated daily.
+
+Only UK, student (internship, placement, spring week and similar) and tech
+roles are sent. A direct alert says where it was found. Every alert stores a
+link key and a company-and-title key, so a role found by Trackr and directly is
+sent once, whichever finds it first.
+
+The first time a board is read, its open roles are a backlog, not news: roles
+posted in the last 30 days go into one catch-up digest, older ones are marked as
+seen, and only roles posted after that get individual alerts. Boards that return
+404 for six runs in a row are switched off.
+
+To add an employer Trackr doesn't cover, try its name on each job system:
+
+```bash
+python sources.py probe monzo synthesia          # show what exists
+python sources.py probe monzo synthesia --add    # add the boards it finds
+```
+
+To see what a run would send without sending anything or changing state:
+
+```bash
+python scraper.py --dry-run
+```
 
 ---
 
@@ -108,6 +147,8 @@ even when the scraper fails.
 │   ├── notion_api.py    # Notion KB creation & population
 │   └── main.py          # FastAPI Orchestrator
 ├── schema.sql           # Database schema
-├── scraper.py           # Legacy scraper (GitHub Actions)
+├── scraper.py           # Scraper and Telegram alerts (GitHub Actions)
+├── sources.py           # Direct sources: employer job boards and Simplify
+├── sources_state.json   # Known boards and direct-source state
 └── SPECIFICATION.md     # Technical roadmap
 ```

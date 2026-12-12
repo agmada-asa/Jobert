@@ -194,6 +194,15 @@ class ScrapeTrackrTests(unittest.TestCase):
 
 class IndividualAlertTests(unittest.TestCase):
     def setUp(self):
+        for patcher in (
+            patch("scraper._scrape_direct", return_value=([], [])),
+            patch("scraper.sources.load_state", side_effect=lambda: {
+                "boards": {}, "seen": [], "sent_keys": {}, "simplify_baselined": False,
+            }),
+            patch("scraper.sources.save_state"),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
         self.jobs = [
             {"id": f"trackr_{index}", "role": f"Placement {index}",
              "company": "Example & Co", "link": "https://example.com/apply?a=1&b=2",
