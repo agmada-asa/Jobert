@@ -1143,6 +1143,7 @@
   "workday:archgroup.wd1.myworkdayjobs.com:Careers": {
    "added": "2026-12-12",
    "ats": "workday",
+   "baselined": "2026-12-13",
    "company": "Arch Insurance International",
    "host": "archgroup.wd1.myworkdayjobs.com",
    "origin": "trackr",
@@ -1151,6 +1152,7 @@
   "workday:autodesk.wd1.myworkdayjobs.com:Ext": {
    "added": "2026-12-12",
    "ats": "workday",
+   "baselined": "2026-12-13",
    "company": "Autodesk",
    "host": "autodesk.wd1.myworkdayjobs.com",
    "origin": "trackr",
