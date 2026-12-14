@@ -1082,6 +1082,7 @@
   "workday:ag.wd3.myworkdayjobs.com:Airbus": {
    "added": "2026-12-12",
    "ats": "workday",
+   "baselined": "2026-12-14",
    "company": "Airbus",
    "host": "ag.wd3.myworkdayjobs.com",
    "origin": "trackr",
@@ -1169,6 +1170,7 @@
   "workday:awepeople.wd3.myworkdayjobs.com:Grad_Careers": {
    "added": "2026-12-12",
    "ats": "workday",
+   "baselined": "2026-12-14",
    "company": "AWE",
    "host": "awepeople.wd3.myworkdayjobs.com",
    "origin": "trackr",
@@ -1185,6 +1187,7 @@
   "workday:bakerhughes.wd5.myworkdayjobs.com:BakerHughes": {
    "added": "2026-12-12",
    "ats": "workday",
+   "baselined": "2026-12-14",
    "company": "Baker Hughes",
    "host": "bakerhughes.wd5.myworkdayjobs.com",
    "origin": "trackr",
@@ -1201,6 +1204,7 @@
   "workday:blackstone.wd1.myworkdayjobs.com:Blackstone_Campus_Careers": {
    "added": "2026-12-12",
    "ats": "workday",
+   "baselined": "2026-12-14",
    "company": "Blackstone",
    "host": "blackstone.wd1.myworkdayjobs.com",
    "origin": "trackr",
@@ -1209,6 +1213,7 @@
   "workday:boseallaboutme.wd503.myworkdayjobs.com:Bose_Careers": {
    "added": "2026-12-12",
    "ats": "workday",
+   "baselined": "2026-12-14",
    "company": "Bose",
    "host": "boseallaboutme.wd503.myworkdayjobs.com",
    "origin": "trackr",
@@ -1217,6 +1222,7 @@
   "workday:cadence.wd1.myworkdayjobs.com:External_Careers": {
    "added": "2026-12-12",
    "ats": "workday",
+   "baselined": "2026-12-14",
    "company": "Cadence",
    "host": "cadence.wd1.myworkdayjobs.com",
    "origin": "trackr",
@@ -1225,6 +1231,7 @@
   "workday:capgroup.wd1.myworkdayjobs.com:capitalgroupcareers": {
    "added": "2026-12-12",
    "ats": "workday",
+   "baselined": "2026-12-14",
    "company": "Capital Group",
    "host": "capgroup.wd1.myworkdayjobs.com",
    "origin": "trackr",
@@ -1233,6 +1240,7 @@
   "workday:capitalone.wd12.myworkdayjobs.com:Capital_One": {
    "added": "2026-12-12",
    "ats": "workday",
+   "baselined": "2026-12-14",
    "company": "Capital One",
    "host": "capitalone.wd12.myworkdayjobs.com",
    "origin": "trackr",
@@ -1241,6 +1249,7 @@
   "workday:cat.wd5.myworkdayjobs.com:CaterpillarCareers": {
    "added": "2026-12-12",
    "ats": "workday",
+   "baselined": "2026-12-14",
    "company": "Caterpillar",
    "host": "cat.wd5.myworkdayjobs.com",
    "origin": "trackr",
@@ -2191,7 +2200,10 @@
   "workable_capula-investment-management-ltd_A15A62A8BE",
   "workable_commonai_021D3FCF3E",
   "workable_holiday-extras_229405F2FA",
-  "workday_agilent_Agilent_Student_Careers_4041141"
+  "workday_agilent_Agilent_Student_Careers_4041141",
+  "workday_blackstone_Blackstone_Campus_Careers_43862",
+  "workday_blackstone_Blackstone_Campus_Careers_45358",
+  "workday_cat_CaterpillarCareers_R0000395228"
  ],
  "sent_keys": {
   "title:abbott|statistical programmer intern year in industry placement": "2026-12-12",
@@ -2228,6 +2240,8 @@
   "title:bending spoons|spring week 2027": "2026-12-12",
   "title:bgc|2027 technology summer internship programme development": "2026-12-12",
   "title:bgc|2027 technology summer internship programme infrastructure": "2026-12-12",
+  "title:blackstone|2027 blackstone credit and insurance infrastructure and asset based credit summer analyst london": "2026-12-14",
+  "title:blackstone|2027 blackstone technology innovations software engineer summer analyst": "2026-12-14",
   "title:bny mellon|2027 summer internship program": "2026-12-12",
   "title:bramble cfd|software development intern 2027 28": "2026-12-12",
   "title:cadence design systems|digital electronics engineer intern": "2026-12-12",
@@ -2238,6 +2252,7 @@
   "title:cambridge associates|software test engineering internship 2027 start": "2026-12-12",
   "title:capstone|summer 2027 risk tech internship": "2026-12-12",
   "title:capula investment management|2027 technology internship": "2026-12-12",
+  "title:caterpillar|electrical electronic control systems engineering 12 month industrial placement scheme": "2026-12-14",
   "title:caterpillar|information technology 12 month placement scheme": "2026-12-12",
   "title:cerence|student worker intern": "2026-12-12",
   "title:certara|junior software developer student intern": "2026-12-12",
@@ -2588,9 +2603,12 @@
   "url:workday:ardian:jr1002355": "2026-12-12",
   "url:workday:aveva:r015082": "2026-12-12",
   "url:workday:barclays:jr-0000129291": "2026-12-12",
+  "url:workday:blackstone:43862": "2026-12-14",
+  "url:workday:blackstone:45358": "2026-12-14",
   "url:workday:cadence:r57170": "2026-12-12",
   "url:workday:cadence:r57171-1": "2026-12-12",
   "url:workday:cadence:r57319": "2026-12-12",
+  "url:workday:cat:r0000395228": "2026-12-14",
   "url:workday:cat:r0000395250": "2026-12-12",
   "url:workday:cerence:r0006047": "2026-12-12",
   "url:workday:ciena:r032286": "2026-12-12",
