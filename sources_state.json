@@ -1163,6 +1163,7 @@
   "workday:aveva.wd3.myworkdayjobs.com:AVEVA_careers": {
    "added": "2026-12-12",
    "ats": "workday",
+   "baselined": "2026-12-15",
    "company": "AVEVA",
    "host": "aveva.wd3.myworkdayjobs.com",
    "origin": "trackr",
@@ -2220,6 +2221,7 @@
   "workable_commonai_021D3FCF3E",
   "workable_holiday-extras_229405F2FA",
   "workday_agilent_Agilent_Student_Careers_4041141",
+  "workday_aveva_AVEVA_careers_R015084",
   "workday_blackstone_Blackstone_Campus_Careers_43862",
   "workday_blackstone_Blackstone_Campus_Careers_45358",
   "workday_cat_CaterpillarCareers_R0000395228"
@@ -2253,6 +2255,7 @@
   "title:ardian|secondaries primaries data scientist intern": "2026-12-12",
   "title:atomic energy authority|mechatronics intern race": "2026-12-12",
   "title:aveva|software developer intern": "2026-12-12",
+  "title:aveva|software developer intern uk": "2026-12-15",
   "title:axon|2027 software engineering internship": "2026-12-12",
   "title:baker hughes|intern product management 2027": "2026-12-12",
   "title:baker hughes|software developer intern": "2026-12-15",
@@ -2654,6 +2657,7 @@
   "url:workday:analogdevices:r267109": "2026-12-15",
   "url:workday:ardian:jr1002355": "2026-12-12",
   "url:workday:aveva:r015082": "2026-12-12",
+  "url:workday:aveva:r015084": "2026-12-15",
   "url:workday:bakerhughes:r173441": "2026-12-15",
   "url:workday:barclays:jr-0000129291": "2026-12-12",
   "url:workday:barclays:jr-0000129301": "2026-12-15",
