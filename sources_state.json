@@ -1482,6 +1482,14 @@
    "origin": "trackr",
    "token": "Undergraduate_careers"
   },
+  "workday:lego.wd103.myworkdayjobs.com:LEGO_External": {
+   "added": "2026-12-24",
+   "ats": "workday",
+   "company": "LEGO",
+   "host": "lego.wd103.myworkdayjobs.com",
+   "origin": "trackr",
+   "token": "LEGO_External"
+  },
   "workday:libertyglobal.wd3.myworkdayjobs.com:Liberty_Global_Careers": {
    "added": "2026-12-12",
    "ats": "workday",
@@ -1840,6 +1848,7 @@
   "greenhouse_mwinternshipprogram_8772688002",
   "greenhouse_point72_7297657002",
   "greenhouse_point72_8985097002",
+  "greenhouse_point72_8999284002",
   "greenhouse_squarepointcapital_243853",
   "greenhouse_squarepointcapital_7231006",
   "greenhouse_stripe_8130867",
@@ -2533,6 +2542,7 @@
   "title:pinterest|software engineering intern 2027": "2026-12-12",
   "title:pirelli|software development assistant intern undergraduate placement": "2026-12-23",
   "title:point72|macro data analyst internship": "2026-12-14",
+  "title:point72|quantitative researcher intern": "2026-12-24",
   "title:pqshield|hardware engineer intern placement year": "2026-12-12",
   "title:pqshield|software engineer intern": "2026-12-12",
   "title:pwc|advancing social mobility": "2026-12-12",
@@ -2655,6 +2665,7 @@
   "url:greenhouse:method:8207621003": "2026-12-12",
   "url:greenhouse:nasdaq:4537613009": "2026-12-12",
   "url:greenhouse:point72:8985097002": "2026-12-14",
+  "url:greenhouse:point72:8999284002": "2026-12-24",
   "url:greenhouse:quadraturecapital:4255974": "2026-12-12",
   "url:greenhouse:verkada:5162206007": "2026-12-12",
   "url:greenhouse:virtu:8551566002": "2026-12-12",
