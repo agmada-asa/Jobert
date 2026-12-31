@@ -1586,6 +1586,14 @@
    "origin": "trackr",
    "token": "Global_External_Site"
   },
+  "workday:ncr.wd1.myworkdayjobs.com:ext_non_us": {
+   "added": "2026-12-31",
+   "ats": "workday",
+   "company": "NCR Voyix",
+   "host": "ncr.wd1.myworkdayjobs.com",
+   "origin": "trackr",
+   "token": "ext_non_us"
+  },
   "workday:ncratleos.wd1.myworkdayjobs.com:ext_non_usalteos": {
    "added": "2026-12-12",
    "ats": "workday",
